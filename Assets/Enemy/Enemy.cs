@@ -17,6 +17,7 @@ public class Enemy : MonoBehaviour {
     [SerializeField] private MovementType movementType;
     [SerializeField] private float speed = -3f;
     [SerializeField] private float lifeTime = 10f;
+    [SerializeField] private float despawnMargin = 0.5f;
 
     [Header("ZigZag Movement")]
     [SerializeField] private float zigzagAmplitude = 2f;
@@ -37,12 +38,20 @@ public class Enemy : MonoBehaviour {
     [SerializeField] private int projectileCount = 3;
     [SerializeField] private float spreadAngle = 30f;
 
+    [Header("Power Up Drops")]
+    [Range(0f, 1f)]
+    [SerializeField] private float dropChance = 0.15f;
+
+    private Camera mainCamera;
+
     private int currentHealth;
     private bool isDead = false;
 
     private float initialX;
     private float movementTime;
     private float nextFireTime;
+
+    [SerializeField] private GameObject[] powerUpPrefabs;
 
     private PlayerHealth player;
 
@@ -52,6 +61,8 @@ public class Enemy : MonoBehaviour {
 
     private void Start() {
         initialX = transform.position.x;
+
+        mainCamera = Camera.main;
 
         player = FindFirstObjectByType<PlayerHealth>();
 
@@ -65,6 +76,13 @@ public class Enemy : MonoBehaviour {
             return;
 
         MoveEnemy();
+
+        if (IsBelowScreen()) {
+            isDead = true;
+            Destroy(gameObject);
+            return;
+        }
+
         HandleAttack();
     }
 
@@ -82,6 +100,28 @@ public class Enemy : MonoBehaviour {
         transform.position = position;
     }
 
+    private bool IsBelowScreen() {
+        if (mainCamera == null)
+            return false;
+
+        float bottomLimit = mainCamera.transform.position.y - mainCamera.orthographicSize - despawnMargin;
+
+        return transform.position.y < bottomLimit;
+    }
+
+    private bool IsOnScreen() {
+        if (mainCamera == null)
+            return false;
+
+        Vector3 viewportPosition = mainCamera.WorldToViewportPoint(transform.position);
+
+        return viewportPosition.x >= 0f &&
+               viewportPosition.x <= 1f &&
+               viewportPosition.y >= 0f &&
+               viewportPosition.y >= -1f &&
+               viewportPosition.z > 0f;
+    }
+
     private void HandleAttack() {
         if (attackType == AttackType.None || enemyShotPrefab == null || player == null || player.IsDead) {
             return;
@@ -90,6 +130,9 @@ public class Enemy : MonoBehaviour {
         if (Time.time < nextFireTime) {
             return;
         }
+
+        if (!IsOnScreen())
+            return;
 
         switch (attackType) {
             case AttackType.Aimed:
@@ -139,6 +182,7 @@ public class Enemy : MonoBehaviour {
         currentHealth -= damage;
 
         if (currentHealth <= 0) {
+            DropPowerUp();
             Die();
         }
     }
@@ -162,5 +206,29 @@ public class Enemy : MonoBehaviour {
         isDead = true;
 
         Destroy(gameObject);
+    }
+
+    private void DropPowerUp() {
+        if (powerUpPrefabs == null || powerUpPrefabs.Length == 0) {
+            return;
+        }
+
+        if (!IsOnScreen())
+            return;
+
+        if (Random.value >= dropChance)
+            return;
+
+        int randomIndex = Random.Range(0, powerUpPrefabs.Length);
+
+        GameObject selectedPowerUp = powerUpPrefabs[randomIndex];
+
+        if (selectedPowerUp != null) {
+            Instantiate(
+                selectedPowerUp,
+                transform.position,
+                Quaternion.identity
+            );
+        }
     }
 }

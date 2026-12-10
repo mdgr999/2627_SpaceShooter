@@ -11,6 +11,7 @@ public class TwinBee : MonoBehaviour {
     [SerializeField] private GameObject shotPrefab;
     [SerializeField] private Transform shotPosition;
     [SerializeField] private float fireInterval = 0.25f;
+    [SerializeField] private float tripleShotAngle = 15f;
 
     [Header("InputActions")]
     [SerializeField] InputActionReference move;
@@ -23,9 +24,13 @@ public class TwinBee : MonoBehaviour {
     private Camera mainCamera;
     private SpriteRenderer spriteRenderer;
 
+    private PlayerPowerUps playerPowerUps;
+
     private void Awake() {
         mainCamera = Camera.main;
         spriteRenderer = GetComponent<SpriteRenderer>();
+
+        playerPowerUps = GetComponent<PlayerPowerUps>();
     }
 
     private void OnEnable() {
@@ -41,6 +46,7 @@ public class TwinBee : MonoBehaviour {
     private void Update() {
         MovePlayer();
         HandleShooting();
+        HandleBomb();
     }
 
     private void MovePlayer() {
@@ -79,16 +85,37 @@ public class TwinBee : MonoBehaviour {
     private void HandleShooting() {
         if(shot.action.IsPressed() && Time.time >= nextFireTime) {
             Fire();
-            nextFireTime = Time.time + fireInterval;
+
+            float multiplier = playerPowerUps != null ? playerPowerUps.FireRateMultiplier : 1f;
+
+            nextFireTime = Time.time + fireInterval / Mathf.Max(multiplier, 0.01f);
         }
     }
 
     private void Fire() {
+        SpawnShot(0f);
+
+        if (playerPowerUps != null && playerPowerUps.HasTripleShot) {
+            SpawnShot(-tripleShotAngle);
+            SpawnShot(tripleShotAngle);
+        }
+    }
+
+    private void SpawnShot(float angle) {
         Instantiate(
             shotPrefab,
             shotPosition.position,
-            Quaternion.identity
+            Quaternion.Euler(0f, 0f, angle)
         );
+    }
+
+    private void HandleBomb() {
+        if (playerPowerUps == null)
+            return;
+
+        if (bomb.action.WasPressedThisFrame()) {
+            playerPowerUps.UseBomb();
+        }
     }
 
     private void OnDisable() {

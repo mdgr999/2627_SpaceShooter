@@ -87,6 +87,7 @@ MonoBehaviour:
   movementType: 1
   speed: 5
   lifeTime: 10
+  despawnMargin: 0.5
   zigzagAmplitude: 1.5
   zigzagFrequency: 3
   maxHealth: 1
@@ -96,6 +97,13 @@ MonoBehaviour:
   fireInterval: 0
   projectileCount: 0
   spreadAngle: 0
+  dropChance: 0.5
+  powerUpPrefabs:
+  - {fileID: 8003497179458671109, guid: 3a2145eef7217bb4f9ff43e36baabb08, type: 3}
+  - {fileID: 8003497179458671109, guid: a30d85c480ae33c42af2dbe46247edf0, type: 3}
+  - {fileID: 8003497179458671109, guid: c664cc2c958f6e746a15d0863169391e, type: 3}
+  - {fileID: 8003497179458671109, guid: f6739311b7bc32340a1c8fc01716cf43, type: 3}
+  - {fileID: 8003497179458671109, guid: 371908bf7157b9c4e897af0acfb3b8b5, type: 3}
 --- !u!50 &8059574122186927502
 Rigidbody2D:
   serializedVersion: 5

@@ -10,9 +10,14 @@ public class PlayerHealth : MonoBehaviour {
     [SerializeField] private float invulnerabilityDuration = 1f;
     [SerializeField] private float blinkInterval = 0.1f;
 
+    [Header("Shield")]
+    [SerializeField] private int maxShield = 2;
+
     private int currentHealth;
     private bool isInvulnerable = false;
     private bool isDead = false;
+
+    private int currentShield = 0;
 
     private SpriteRenderer spriteRenderer;
     private TwinBee playerController;
@@ -20,6 +25,9 @@ public class PlayerHealth : MonoBehaviour {
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
     public bool IsDead => isDead;
+    public int CurrentShield => currentShield;
+    public int MaxShield => maxShield;
+    public bool HasShield => currentShield > 0;
 
     private void Awake() {
         currentHealth = maxHealth;
@@ -31,6 +39,16 @@ public class PlayerHealth : MonoBehaviour {
     public void TakeDamage(int damage) {
         if (isDead || isInvulnerable || damage <= 0)
             return;
+
+        if (currentShield > 0) {
+            currentShield--;
+
+            Debug.Log("Shield: " + currentShield + "/" + maxShield);
+
+            StartCoroutine(InvulnerabilityCoroutine());
+
+            return;
+        }
 
         currentHealth = Mathf.Max(currentHealth - damage, 0);
 
@@ -47,8 +65,13 @@ public class PlayerHealth : MonoBehaviour {
         if (isDead || amount <= 0)
             return;
 
+        int previousHealth = currentHealth;
+
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
 
+        int recoveredHealth = currentHealth - previousHealth;
+
+        Debug.Log("Health recovered: " + recoveredHealth);
         Debug.Log("PlayerHealth: " + currentHealth + "/" + maxHealth);
     }
 
@@ -93,5 +116,14 @@ public class PlayerHealth : MonoBehaviour {
         }
 
         Debug.Log("GAME OVER");
+    }
+
+    public void ActivateShield() {
+        if (isDead)
+            return;
+
+        currentShield = maxShield;
+
+        Debug.Log("Shield: " + currentShield + "/" + maxShield);
     }
 }
