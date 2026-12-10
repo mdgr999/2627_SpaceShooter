@@ -1,15 +1,37 @@
+using System;
 using UnityEngine;
 
-public class NewMonoBehaviourScript : MonoBehaviour {
+public class Shot : MonoBehaviour {
 
-    [SerializeField] private float speed = 5f;
-    [SerializeField] private float lifeTime = 5F;
+    [Header("Movement")]
+    [SerializeField] private float speed = 20f;
+    [SerializeField] private float lifeTime = 5f;
+
+    [Header("Damage")]
+    [SerializeField] private int damage = 1;
+
+    private bool hasHit = false;
     
-    void Start() {
+    private void Start() {
         Destroy(gameObject, lifeTime);
     }
 
-    void Update() {
-        transform.position += Vector3.up * Time.deltaTime * speed;
+    private void Update() {
+        transform.position += transform.up * Time.deltaTime * speed;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other) {
+        if (hasHit)
+            return;
+
+        Enemy enemy = other.GetComponentInParent<Enemy>();
+
+        if (enemy != null) {
+            hasHit = true;
+
+            enemy.TakeDamage(damage);
+
+            Destroy(gameObject);
+        }
     }
 }
