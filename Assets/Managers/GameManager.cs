@@ -11,12 +11,19 @@ public class GameManager : MonoBehaviour {
     private int currentWave;
     private bool isGameOver;
     private bool isBetweenWaves;
+    private static bool skipMainMenuOnLoad;
+
+    private bool isPaused;
+    private bool isInMainMenu;
 
     public int Score => score;
     public int HighScore => highScore;
     public int CurrentWave => currentWave;
     public bool IsGameOver => isGameOver;
     public bool IsBetweenWaves => isBetweenWaves;
+    public bool IsPaused => isPaused;
+    public bool IsInMainMenu => isInMainMenu;
+    public bool IsPlaying => !isGameOver && !isPaused && !isInMainMenu;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -26,13 +33,18 @@ public class GameManager : MonoBehaviour {
 
         Instance = this;
 
-        Time.timeScale = 1f;
-
         score = 0;
         currentWave = 0;
         isGameOver = false;
+        isPaused = false;
+        isBetweenWaves = false;
 
         highScore = PlayerPrefs.GetInt("HighScore", 0);
+
+        isInMainMenu = !skipMainMenuOnLoad;
+        skipMainMenuOnLoad = false;
+
+        Time.timeScale = isInMainMenu ? 0f : 1f;
     }
 
     private void Update() {
@@ -98,6 +110,8 @@ public class GameManager : MonoBehaviour {
     public void RestartGame() {
         PlayerPrefs.Save();
 
+        skipMainMenuOnLoad = true;
+
         Time.timeScale = 1f;
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -111,5 +125,49 @@ public class GameManager : MonoBehaviour {
         if (Instance == this) {
             Instance = null;
         }
+    }
+
+    public void StartGame() {
+        if (!isInMainMenu || isGameOver)
+            return;
+
+        isInMainMenu = false;
+        isPaused = false;
+
+        Time.timeScale = 1f;
+    }
+
+    public void PauseGame() {
+        if (!IsPlaying)
+            return;
+
+        isPaused = true;
+
+        Time.timeScale = 0f;
+    }
+
+    public void ResumeGame() {
+        if (!isPaused || isGameOver)
+            return;
+
+        isPaused = false;
+
+        Time.timeScale = 1f;
+    }
+
+    public void ReturnToMainMenu() {
+        PlayerPrefs.Save();
+
+        skipMainMenuOnLoad = false;
+
+        Time.timeScale = 1f;
+
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void QuitGame() {
+        PlayerPrefs.Save();
+
+        Application.Quit();
     }
 }

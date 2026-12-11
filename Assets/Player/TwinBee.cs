@@ -44,6 +44,11 @@ public class TwinBee : MonoBehaviour {
     }
     
     private void Update() {
+        if (GameManager.Instance != null) {
+            if (!GameManager.Instance.IsPlaying)
+                return;
+        }
+
         MovePlayer();
         HandleShooting();
         HandleBomb();

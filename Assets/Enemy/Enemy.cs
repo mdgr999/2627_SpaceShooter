@@ -75,6 +75,11 @@ public class Enemy : MonoBehaviour {
     }
 
     private void Update() {
+        if (GameManager.Instance != null) {
+            if (!GameManager.Instance.IsPlaying)
+                return;
+        }
+
         if (isDead)
             return;
 
