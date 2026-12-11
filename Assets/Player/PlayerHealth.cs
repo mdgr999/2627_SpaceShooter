@@ -115,7 +115,9 @@ public class PlayerHealth : MonoBehaviour {
             playerCollider.enabled = false;
         }
 
-        Debug.Log("GAME OVER");
+        if (GameManager.Instance != null) {
+            GameManager.Instance.GameOver();
+        }
     }
 
     public void ActivateShield() {

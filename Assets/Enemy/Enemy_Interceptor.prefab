@@ -104,6 +104,7 @@ MonoBehaviour:
   - {fileID: 8003497179458671109, guid: c664cc2c958f6e746a15d0863169391e, type: 3}
   - {fileID: 8003497179458671109, guid: f6739311b7bc32340a1c8fc01716cf43, type: 3}
   - {fileID: 8003497179458671109, guid: 371908bf7157b9c4e897af0acfb3b8b5, type: 3}
+  scoreValue: 200
 --- !u!50 &8059574122186927502
 Rigidbody2D:
   serializedVersion: 5

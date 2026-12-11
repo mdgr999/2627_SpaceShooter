@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class Enemy : MonoBehaviour {
 
@@ -41,6 +42,10 @@ public class Enemy : MonoBehaviour {
     [Header("Power Up Drops")]
     [Range(0f, 1f)]
     [SerializeField] private float dropChance = 0.15f;
+    [SerializeField] private GameObject[] powerUpPrefabs;
+
+    [Header("Score")]
+    [SerializeField] private int scoreValue = 100;
 
     private Camera mainCamera;
 
@@ -50,9 +55,7 @@ public class Enemy : MonoBehaviour {
     private float initialX;
     private float movementTime;
     private float nextFireTime;
-
-    [SerializeField] private GameObject[] powerUpPrefabs;
-
+    
     private PlayerHealth player;
 
     private void Awake() {
@@ -182,6 +185,10 @@ public class Enemy : MonoBehaviour {
         currentHealth -= damage;
 
         if (currentHealth <= 0) {
+            if (GameManager.Instance != null) {
+                GameManager.Instance.AddScore(scoreValue);
+            }
+
             DropPowerUp();
             Die();
         }
@@ -219,16 +226,39 @@ public class Enemy : MonoBehaviour {
         if (Random.value >= dropChance)
             return;
 
-        int randomIndex = Random.Range(0, powerUpPrefabs.Length);
+        if (player == null || player.IsDead)
+            return;
 
-        GameObject selectedPowerUp = powerUpPrefabs[randomIndex];
+        PlayerPowerUps playerPowerUps = player.GetComponent<PlayerPowerUps>();
 
-        if (selectedPowerUp != null) {
-            Instantiate(
-                selectedPowerUp,
-                transform.position,
-                Quaternion.identity
-            );
+        if (playerPowerUps == null)
+            return;
+
+        List<GameObject> availablePowerUps = new List<GameObject>();
+
+        foreach (GameObject prefab in powerUpPrefabs) {
+            if (prefab == null)
+                continue;
+
+            PowerUp powerUp = prefab.GetComponent<PowerUp>();
+
+            if (powerUp == null)
+                continue;
+
+            if (powerUp.CanSpawn(player, playerPowerUps)) {
+                availablePowerUps.Add(prefab);
+            }
         }
+
+        if (availablePowerUps.Count == 0)
+            return;
+
+        int randomIndex = Random.Range(0, availablePowerUps.Count);
+
+        Instantiate(
+            availablePowerUps[randomIndex],
+            transform.position,
+            Quaternion.identity
+        );
     }
 }

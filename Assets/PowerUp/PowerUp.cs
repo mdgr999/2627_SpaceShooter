@@ -20,6 +20,8 @@ public class PowerUp : MonoBehaviour {
 
     private bool collected = false;
 
+    public PowerUpType Type => powerUpType;
+
     private void Start() {
         Destroy(gameObject, lifeTime);
     }
@@ -69,5 +71,18 @@ public class PowerUp : MonoBehaviour {
         Debug.Log("Power-up collected: " + powerUpType);
 
         Destroy(gameObject);
+    }
+
+    public bool CanSpawn(PlayerHealth playerHealth, PlayerPowerUps playerPowerUps) {
+        switch (powerUpType) {
+            case PowerUpType.Health:
+                return playerHealth.CurrentHealth < playerHealth.MaxHealth;
+           
+            case PowerUpType.ExtraBomb:
+                return playerPowerUps.CurrentBombs < playerPowerUps.MaxBombs;
+
+            default:
+                return true;
+        }
     }
 }
